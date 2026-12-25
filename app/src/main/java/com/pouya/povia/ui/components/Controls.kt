@@ -1,52 +1,44 @@
+
 package com.pouya.povia.ui.components
 
-import androidx.compose.animation.core.RepeatMode
-import androidx.compose.animation.core.animateFloat
-import androidx.compose.animation.core.infiniteRepeatable
-import androidx.compose.animation.core.rememberInfiniteTransition
-import androidx.compose.animation.core.tween
+import androidx.compose.animation.core.*
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ColumnScope
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Mic
 import androidx.compose.material.icons.filled.Stop
-import androidx.compose.material3.Icon
-import androidx.compose.material3.Surface
-import androidx.compose.material3.Switch
-import androidx.compose.material3.SwitchDefaults
-import androidx.compose.material3.Text
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.scale
 import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.foundation.Canvas
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.pouya.povia.data.AssistantState
 import com.pouya.povia.ui.theme.PoviaColors
 
 @Composable
-fun PoviaCard(modifier: Modifier = Modifier, content: @Composable ColumnScope.() -> Unit) {
+fun PoviaCard(
+    modifier: Modifier = Modifier,
+    content: @Composable ColumnScope.() -> Unit
+) {
     Surface(
         modifier = modifier.fillMaxWidth(),
         shape = RoundedCornerShape(24.dp),
         color = PoviaColors.Surface,
-        border = BorderStroke(1.dp, PoviaColors.Mint.copy(alpha = 0.12f))
+        border = BorderStroke(
+            1.dp,
+            PoviaColors.Mint.copy(alpha = 0.12f)
+        )
     ) {
         Column(Modifier.padding(16.dp), content = content)
     }
@@ -70,6 +62,7 @@ fun StatusPill(state: AssistantState) {
         AssistantState.PROCESSING -> "در حال پردازش…" to PoviaColors.MintDeep
         AssistantState.EXECUTING -> "در حال اجرا…" to PoviaColors.MintDeep
     }
+
     Row(
         Modifier
             .clip(RoundedCornerShape(50))
@@ -77,7 +70,11 @@ fun StatusPill(state: AssistantState) {
             .padding(horizontal = 18.dp, vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        Box(Modifier.size(9.dp).background(color, CircleShape))
+        Box(
+            Modifier
+                .size(9.dp)
+                .background(color, CircleShape)
+        )
         Spacer(Modifier.width(8.dp))
         Text(label, color = color, fontWeight = FontWeight.SemiBold)
     }
@@ -86,56 +83,126 @@ fun StatusPill(state: AssistantState) {
 @Composable
 fun MicButton(state: AssistantState, onClick: () -> Unit) {
     val listening = state == AssistantState.LISTENING
-    val transition = rememberInfiniteTransition(label = "mic")
+
+    val transition = rememberInfiniteTransition(label = "povia_mic")
+
     val pulse by transition.animateFloat(
-        1f, if (listening) 1.35f else 1f,
-        infiniteRepeatable(tween(900), RepeatMode.Reverse),
+        initialValue = 0.96f,
+        targetValue = if (listening) 1.12f else 1.035f,
+        animationSpec = infiniteRepeatable(
+            animation = tween(
+                durationMillis = if (listening) 700 else 2200,
+                easing = FastOutSlowInEasing
+            ),
+            repeatMode = RepeatMode.Reverse
+        ),
         label = "pulse"
     )
-    Box(Modifier.size(120.dp), contentAlignment = Alignment.Center) {
+
+    val glow by transition.animateFloat(
+        initialValue = 0.25f,
+        targetValue = if (listening) 0.75f else 0.4f,
+        animationSpec = infiniteRepeatable(
+            animation = tween(1200),
+            repeatMode = RepeatMode.Reverse
+        ),
+        label = "glow"
+    )
+
+    Box(
+        modifier = Modifier.size(156.dp),
+        contentAlignment = Alignment.Center
+    ) {
+        Canvas(Modifier.fillMaxSize()) {
+            val center = this.center
+            val radius = size.minDimension / 2f
+
+            drawCircle(
+                color = PoviaColors.Mint.copy(alpha = glow * 0.18f),
+                radius = radius * pulse
+            )
+
+            drawCircle(
+                color = PoviaColors.Mint.copy(alpha = glow),
+                radius = radius * 0.77f,
+                style = Stroke(width = 2.dp.toPx())
+            )
+
+            drawCircle(
+                color = PoviaColors.Mint.copy(alpha = 0.12f),
+                radius = radius * 0.65f,
+                style = Stroke(width = 1.dp.toPx())
+            )
+        }
+
         Box(
-            Modifier
-                .size(92.dp)
+            modifier = Modifier
+                .size(100.dp)
                 .scale(pulse)
-                .background(PoviaColors.Mint.copy(alpha = 0.18f), CircleShape)
-        )
-        Box(
-            Modifier
-                .size(84.dp)
                 .clip(CircleShape)
                 .background(
-                    Brush.verticalGradient(
-                        if (listening) listOf(PoviaColors.Warn, Color0) else listOf(PoviaColors.Mint, PoviaColors.MintDeep)
+                    Brush.linearGradient(
+                        if (listening) {
+                            listOf(
+                                Color(0xFFFFC078),
+                                Color(0xFFD66C28)
+                            )
+                        } else {
+                            listOf(
+                                Color(0xFF80FFD0),
+                                Color(0xFF159D70),
+                                Color(0xFF07543C)
+                            )
+                        }
                     )
                 )
                 .clickable(onClick = onClick),
             contentAlignment = Alignment.Center
         ) {
             Icon(
-                if (listening) Icons.Default.Stop else Icons.Default.Mic,
-                contentDescription = "میکروفون",
-                tint = PoviaColors.Bg,
-                modifier = Modifier.size(40.dp)
+                imageVector = if (listening) {
+                    Icons.Default.Stop
+                } else {
+                    Icons.Default.Mic
+                },
+                contentDescription = if (listening) "توقف" else "شروع شنیدن",
+                tint = Color(0xFF03150E),
+                modifier = Modifier.size(43.dp)
             )
         }
     }
 }
 
-private val Color0 = androidx.compose.ui.graphics.Color(0xFFE08A2E)
-
 @Composable
-fun SwitchRow(title: String, subtitle: String?, checked: Boolean, onChange: (Boolean) -> Unit) {
+fun SwitchRow(
+    title: String,
+    subtitle: String?,
+    checked: Boolean,
+    onChange: (Boolean) -> Unit
+) {
     Row(
-        Modifier.fillMaxWidth().padding(vertical = 6.dp),
+        Modifier
+            .fillMaxWidth()
+            .padding(vertical = 6.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(12.dp)
     ) {
         Column(Modifier.weight(1f)) {
-            Text(title, color = PoviaColors.Text, fontWeight = FontWeight.SemiBold)
+            Text(
+                title,
+                color = PoviaColors.Text,
+                fontWeight = FontWeight.SemiBold
+            )
+
             if (subtitle != null) {
-                Text(subtitle, color = PoviaColors.TextDim, style = androidx.compose.material3.MaterialTheme.typography.bodySmall)
+                Text(
+                    subtitle,
+                    color = PoviaColors.TextDim,
+                    style = MaterialTheme.typography.bodySmall
+                )
             }
         }
+
         Switch(
             checked = checked,
             onCheckedChange = onChange,
