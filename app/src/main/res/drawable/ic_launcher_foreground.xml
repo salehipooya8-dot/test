@@ -1,11 +1,64 @@
-<?xml version="1.0" encoding="utf-8"?>
+
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="108dp"
     android:height="108dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
+
+    <!-- Outer orbital ring -->
+    <path
+        android:fillColor="#00000000"
+        android:strokeColor="#FF7CF5C8"
+        android:strokeWidth="3"
+        android:pathData="M54,12 A42,42 0,1 1,53.9 12" />
+
+    <!-- Inner orbital ring -->
+    <path
+        android:fillColor="#00000000"
+        android:strokeColor="#FF2FBF8E"
+        android:strokeWidth="2"
+        android:pathData="M54,23 A31,31 0,1 1,53.9 23" />
+
+    <!-- Central AI core -->
+    <path
+        android:fillColor="#FF123528"
+        android:strokeColor="#FF7CF5C8"
+        android:strokeWidth="2.5"
+        android:pathData="M54,34
+            C65,34 74,43 74,54
+            C74,65 65,74 54,74
+            C43,74 34,65 34,54
+            C34,43 43,34 54,34 Z" />
+
+    <!-- Core geometry -->
     <path
         android:fillColor="#FF7CF5C8"
-        android:fillType="evenOdd"
-        android:pathData="M40,30 L40,78 L48,78 L48,60 L58,60 C68,60 74,54 74,45 C74,36 68,30 58,30 Z M48,38 L57,38 C62,38 65,41 65,45 C65,49 62,52 57,52 L48,52 Z" />
+        android:pathData="M54,41
+            L66,54
+            L54,67
+            L42,54 Z" />
+
+    <path
+        android:fillColor="#FF04130D"
+        android:pathData="M54,48
+            L60,54
+            L54,60
+            L48,54 Z" />
+
+    <!-- Orbital connection nodes -->
+    <path
+        android:fillColor="#FF7CF5C8"
+        android:pathData="M51,7 L57,7 L57,16 L51,16 Z
+            M51,92 L57,92 L57,101 L51,101 Z
+            M7,51 L16,51 L16,57 L7,57 Z
+            M92,51 L101,51 L101,57 L92,57 Z" />
+
+    <!-- Diagonal nodes -->
+    <path
+        android:fillColor="#FFFFB86B"
+        android:pathData="M22,19 L29,26 L25,30 L18,23 Z
+            M79,82 L86,89 L82,93 L75,86 Z
+            M82,19 L89,26 L86,30 L79,23 Z
+            M22,82 L29,89 L25,93 L18,86 Z" />
+
 </vector>
